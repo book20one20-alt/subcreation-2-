@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اشتراكاتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d6b5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="اشتراكاتي">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1c1c1a;--mut:#6b6b66;--bd:#e4e2dc;--pri:#1d6b5a;--prit:#fff;--red:#c0392b;--redb:#fdecea;--org:#b86e00;--orgb:#fff3dc;--grn:#1d7a4d;--grnb:#e6f4ec}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--tx:#f0efea;--mut:#a3a29b;--bd:#34332f;--pri:#3fb59b;--prit:#0c1f1a;--red:#ff8a7a;--redb:#3a1f1b;--org:#ffc266;--orgb:#3a2c12;--grn:#6fd29a;--grnb:#16301f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:18px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.type{color:var(--mut);font-size:14px}
+.price{font-weight:700;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap}
+.date{font-size:14px;color:var(--mut)}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.ok{background:var(--grnb);color:var(--grn)}.soon{background:var(--orgb);color:var(--org)}.bad{background:var(--redb);color:var(--red)}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:10px;padding:8px 12px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+.btn.p{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+.btn.d{color:var(--red)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--pri);color:var(--prit);border:0;border-radius:99px;font:inherit;font-weight:700;padding:14px 22px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-height:46px}
+input[dir=ltr]{text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:99px;padding:6px 12px;cursor:pointer}
+.fbtns{display:flex;gap:10px;margin-top:16px}
+.fbtns .btn{flex:1;justify-content:center;min-height:48px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>اشتراكاتي</h1>
+<div class="stats">
+  <div class="stat"><b id="sCount">0</b><span>عدد الاشتراكات</span></div>
+  <div class="stat"><b id="sTotal">0</b><span>الإجمالي (ر.س)</span></div>
+  <div class="stat"><b id="sSoon">0</b><span>تنتهي خلال 30 يوم</span></div>
+</div>
+<div id="list"></div>
+<div class="note" id="note">البيانات محفوظة على هذا الجهاز</div>
+<button class="fab" id="add">+ إضافة اشتراك</button>
+
+<div class="sheet" id="sheet">
+  <form class="panel" id="form" autocomplete="off">
+    <h2 id="ftitle">اشتراك جديد</h2>
+    <label for="fStore">اسم المتجر</label>
+    <input id="fStore" required placeholder="مثال: Google">
+    <label for="fType">نوع الاشتراك</label>
+    <input id="fType" required placeholder="مثال: اشتراك يوتيوب">
+    <div class="chips" id="typeChips"></div>
+    <div class="two">
+      <div><label for="fDate">تاريخ الانتهاء</label><input id="fDate" type="date" required></div>
+      <div><label for="fPrice">السعر (ر.س)</label><input id="fPrice" type="number" inputmode="decimal" step="any" min="0" required placeholder="0"></div>
+    </div>
+    <div class="chips" id="dateChips"></div>
+    <label for="fLink">رابط المتجر</label>
+    <input id="fLink" dir="ltr" inputmode="url" placeholder="https://...">
+    <label for="fWa">رقم واتساب المتجر</label>
+    <input id="fWa" dir="ltr" inputmode="tel" placeholder="9665xxxxxxxx">
+    <div class="fbtns">
+      <button type="submit" class="btn p">حفظ</button>
+      <button type="button" class="btn" id="cancel">إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  var LS="subs_v1", items=[], editing=null;
+  var $=function(i){return document.getElementById(i)};
+
+  function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
+  function lsSave(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+
+  function days(d){
+    var p=String(d).split("-"); if(p.length<3) return null;
+    var t=new Date(+p[0],+p[1]-1,+p[2]); var n=new Date(); n=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    return Math.round((t-n)/86400000);
+  }
+  function safeUrl(u){
+    u=(u||"").trim(); if(!u) return "";
+    if(!/^https?:\/\//i.test(u)) u="https://"+u;
+    return /^https:\/\//i.test(u)?u:"";
+  }
+  function waNum(n){
+    var d=String(n||"").replace(/[^\d]/g,"");
+    if(!d) return "";
+    if(d.indexOf("00")===0) d=d.slice(2);
+    else if(d.indexOf("05")===0) d="966"+d.slice(1);
+    else if(d.charAt(0)==="5"&&d.length===9) d="966"+d;
+    return d;
+  }
+  function el(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
+  function fmt(n){return (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
+
+  function render(){
+    var list=$("list"); list.textContent="";
+    var arr=items.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+    var total=0,soon=0;
+    arr.forEach(function(s){
+      total+=+s.price||0;
+      var dd=days(s.date); if(dd!==null&&dd>=0&&dd<=30) soon++;
+    });
+    $("sCount").textContent=arr.length; $("sTotal").textContent=fmt(total); $("sSoon").textContent=soon;
+    if(!arr.length){list.appendChild(el("div","empty","لا توجد اشتراكات بعد. اضغط «إضافة اشتراك»."));return}
+    arr.forEach(function(s){
+      var c=el("div","card"), t=el("div","top"), l=el("div");
+      l.appendChild(el("div","name",s.store)); l.appendChild(el("div","type",s.type));
+      t.appendChild(l); t.appendChild(el("div","price",fmt(+s.price||0)+" ر.س")); c.appendChild(t);
+      var r=el("div","row"), dd=days(s.date);
+      r.appendChild(el("div","date","ينتهي: "+s.date));
+      var txt,cls;
+      if(dd===null){txt="—";cls="ok"}
+      else if(dd<0){txt="منتهي منذ "+(-dd)+" يوم";cls="bad"}
+      else if(dd===0){txt="ينتهي اليوم";cls="bad"}
+      else if(dd<=7){txt="باقي "+dd+" يوم";cls="bad"}
+      else if(dd<=30){txt="باقي "+dd+" يوم";cls="soon"}
+      else{txt="باقي "+dd+" يوم";cls="ok"}
+      r.appendChild(el("span","pill "+cls,txt)); c.appendChild(r);
+      var a=el("div","acts"), u=safeUrl(s.link), w=waNum(s.wa);
+      if(u){var x=el("a","btn p","فتح المتجر"); x.href=u; x.target="_blank"; x.rel="noopener"; a.appendChild(x)}
+      if(w){var y=el("a","btn","واتساب"); y.href="https://wa.me/"+w; y.target="_blank"; y.rel="noopener"; a.appendChild(y)}
+      var e=el("button","btn","تعديل"); e.type="button"; e.onclick=function(){openForm(s)}; a.appendChild(e);
+      var d=el("button","btn d","حذف"); d.type="button";
+      d.onclick=function(){
+        if(d.dataset.sure){remove(s)}else{d.dataset.sure=1;d.textContent="تأكيد الحذف";setTimeout(function(){d.dataset.sure="";d.textContent="حذف"},3000)}
+      };
+      a.appendChild(d); c.appendChild(a); list.appendChild(c);
+    });
+  }
+
+  function save(s){
+    var i=items.findIndex(function(x){return x.id===s.id});
+    if(i>=0) items[i]=s; else items.push(s);
+    lsSave(); render();
+  }
+  function remove(s){
+    items=items.filter(function(x){return x.id!==s.id});
+    lsSave(); render();
+  }
+
+  function openForm(s){
+    editing=s||null;
+    $("ftitle").textContent=s?"تعديل اشتراك":"اشتراك جديد";
+    $("fStore").value=s?s.store:""; $("fType").value=s?s.type:"";
+    $("fDate").value=s?s.date:""; $("fPrice").value=s?s.price:"";
+    $("fLink").value=s?s.link||"":""; $("fWa").value=s?s.wa||"":"";
+    $("sheet").classList.add("on");
+  }
+  function closeForm(){$("sheet").classList.remove("on");editing=null}
+
+  ["يوتيوب","نتفلكس","شاهد","سبوتيفاي","ChatGPT","iCloud","أنغامي"].forEach(function(n){
+    var b=el("button","chip",n); b.type="button";
+    b.onclick=function(){$("fType").value="اشتراك "+n; if(!$("fStore").value) $("fStore").value=n};
+    $("typeChips").appendChild(b);
+  });
+  [["بعد شهر",1],["بعد 3 أشهر",3],["بعد 6 أشهر",6],["بعد سنة",12]].forEach(function(p){
+    var b=el("button","chip",p[0]); b.type="button";
+    b.onclick=function(){
+      var d=new Date(); d.setMonth(d.getMonth()+p[1]);
+      var m=String(d.getMonth()+1).padStart(2,"0"), dy=String(d.getDate()).padStart(2,"0");
+      $("fDate").value=d.getFullYear()+"-"+m+"-"+dy;
+    };
+    $("dateChips").appendChild(b);
+  });
+
+  $("add").onclick=function(){openForm(null)};
+  $("cancel").onclick=closeForm;
+  $("sheet").onclick=function(e){if(e.target===$("sheet")) closeForm()};
+  $("form").onsubmit=function(e){
+    e.preventDefault();
+    var id=editing?editing.id:("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+    save({id:id,store:$("fStore").value.trim(),type:$("fType").value.trim(),date:$("fDate").value,
+      price:parseFloat($("fPrice").value)||0,link:$("fLink").value.trim(),wa:$("fWa").value.trim()});
+    closeForm();
+  };
+
+  items=lsLoad(); render();
+})();
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
